@@ -1,14 +1,18 @@
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TourApi.Api.Data;
+
 
 namespace TourApi.Api.Controllers;
 
 [ApiController]
 [Route("api/action-history")]
+[Authorize]
 public class ActionHistoryController(AppDbContext db) : ControllerBase
 {
     [HttpGet]
+    [Authorize(Roles = "Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
     public async Task<ActionResult> GetAll(
         [FromQuery] string? actionType,
         [FromQuery] string? tableName,
