@@ -1,3 +1,4 @@
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TourApi.Api.Contracts;
@@ -8,12 +9,14 @@ namespace TourApi.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class RequestsController(AppDbContext db) : ControllerBase
 {
     private static readonly string[] AllowedStatuses =
-        { "новая", "в работе", "забронирована", "отказ" };
+        { "РЅРѕРІР°СЏ", "РІ СЂР°Р±РѕС‚Рµ", "Р·Р°Р±СЂРѕРЅРёСЂРѕРІР°РЅР°", "РѕС‚РєР°Р·" };
 
     [HttpGet]
+    [Authorize(Roles = "РјРµРЅРµРґР¶РµСЂ,Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
     public async Task<ActionResult> GetAll(
         [FromQuery] string? status,
         [FromQuery] int? clientId,
@@ -41,6 +44,7 @@ public class RequestsController(AppDbContext db) : ControllerBase
     }
 
     [HttpGet("{id:int}")]
+    [Authorize(Roles = "РјРµРЅРµРґР¶РµСЂ,Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
     public async Task<ActionResult<RequestResponse>> GetById(int id)
     {
         var r = await db.Requests.FindAsync(id);
@@ -50,19 +54,20 @@ public class RequestsController(AppDbContext db) : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "РјРµРЅРµРґР¶РµСЂ,Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
     public async Task<ActionResult<RequestResponse>> Create([FromBody] RequestCreate req)
     {
         if (!AllowedStatuses.Contains(req.Status))
-            return BadRequest("Недопустимый статус");
+            return BadRequest("РќРµРґРѕРїСѓСЃС‚РёРјС‹Р№ СЃС‚Р°С‚СѓСЃ");
 
         if (!await db.Clients.AnyAsync(c => c.ClientId == req.ClientId))
-            return NotFound("Клиент не найден");
+            return NotFound("РљР»РёРµРЅС‚ РЅРµ РЅР°Р№РґРµРЅ");
         if (!await db.Tours.AnyAsync(t => t.TourId == req.TourId))
-            return NotFound("Тур не найден");
+            return NotFound("РўСѓСЂ РЅРµ РЅР°Р№РґРµРЅ");
         if (!await db.Employees.AnyAsync(e => e.EmployeeId == req.EmployeeId))
-            return NotFound("Сотрудник не найден");
+            return NotFound("РЎРѕС‚СЂСѓРґРЅРёРє РЅРµ РЅР°Р№РґРµРЅ");
 
-        // Генерация номера заявки (аналог fn_generate_new_request_id)
+        // Р“РµРЅРµСЂР°С†РёСЏ РЅРѕРјРµСЂР° Р·Р°СЏРІРєРё (Р°РЅР°Р»РѕРі fn_generate_new_request_id)
         var maxId = await db.Requests.MaxAsync(r => (int?)r.RequestId) ?? 0;
         var nextNumber = $"REQ-{(maxId + 1):D8}";
 
@@ -84,12 +89,13 @@ public class RequestsController(AppDbContext db) : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "РјРµРЅРµРґР¶РµСЂ,Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
     public async Task<ActionResult<RequestResponse>> Update(int id, [FromBody] RequestUpdate req)
     {
         var r = await db.Requests.FindAsync(id);
         if (r is null) return NotFound();
         if (!AllowedStatuses.Contains(req.Status))
-            return BadRequest("Недопустимый статус");
+            return BadRequest("РќРµРґРѕРїСѓСЃС‚РёРјС‹Р№ СЃС‚Р°С‚СѓСЃ");
 
         r.Status = req.Status;
         r.TotalPrice = req.TotalPrice;
@@ -100,6 +106,7 @@ public class RequestsController(AppDbContext db) : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
     public async Task<IActionResult> Delete(int id)
     {
         var r = await db.Requests.FindAsync(id);
@@ -110,12 +117,13 @@ public class RequestsController(AppDbContext db) : ControllerBase
     }
 
     [HttpPost("{id:int}/status")]
+    [Authorize(Roles = "РјРµРЅРµРґР¶РµСЂ,Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
     public async Task<ActionResult<RequestResponse>> ChangeStatus(int id, [FromBody] StatusChange req)
     {
         var r = await db.Requests.FindAsync(id);
         if (r is null) return NotFound();
         if (!AllowedStatuses.Contains(req.Status))
-            return BadRequest("Недопустимый статус");
+            return BadRequest("РќРµРґРѕРїСѓСЃС‚РёРјС‹Р№ СЃС‚Р°С‚СѓСЃ");
 
         r.Status = req.Status;
         await db.SaveChangesAsync();
