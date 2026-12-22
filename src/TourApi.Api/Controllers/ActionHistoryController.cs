@@ -1,8 +1,7 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TourApi.Api.Data;
-
 
 namespace TourApi.Api.Controllers;
 
@@ -12,7 +11,7 @@ namespace TourApi.Api.Controllers;
 public class ActionHistoryController(AppDbContext db) : ControllerBase
 {
     [HttpGet]
-    [Authorize(Roles = "Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
+    [Authorize(Roles = "администратор")]
     public async Task<ActionResult> GetAll(
         [FromQuery] string? actionType,
         [FromQuery] string? tableName,

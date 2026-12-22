@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TourApi.Api.Contracts;
@@ -18,7 +18,7 @@ public class EmployeesController(AppDbContext db) : ControllerBase
         => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(password)));
 
     [HttpGet]
-    [Authorize(Roles = "Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
+    [Authorize(Roles = "администратор")]
     public async Task<ActionResult> GetAll(
         [FromQuery] string? search,
         [FromQuery] int page = 1,
@@ -38,7 +38,7 @@ public class EmployeesController(AppDbContext db) : ControllerBase
     }
 
     [HttpGet("{id:int}")]
-    [Authorize(Roles = "Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
+    [Authorize(Roles = "администратор")]
     public async Task<ActionResult<EmployeeResponse>> GetById(int id)
     {
         var e = await db.Employees.FindAsync(id);
@@ -47,11 +47,11 @@ public class EmployeesController(AppDbContext db) : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
+    [Authorize(Roles = "администратор")]
     public async Task<ActionResult<EmployeeResponse>> Create([FromBody] EmployeeRequest req)
     {
         if (await db.Employees.AnyAsync(e => e.Login == req.Login))
-            return Conflict("Р›РѕРіРёРЅ СѓР¶Рµ РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ");
+            return Conflict("Логин уже используется");
 
         var e = new Employee
         {
@@ -68,7 +68,7 @@ public class EmployeesController(AppDbContext db) : ControllerBase
     }
 
     [HttpPut("{id:int}")]
-    [Authorize(Roles = "Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
+    [Authorize(Roles = "администратор")]
     public async Task<ActionResult<EmployeeResponse>> Update(int id, [FromBody] EmployeeRequest req)
     {
         var e = await db.Employees.FindAsync(id);
@@ -85,14 +85,14 @@ public class EmployeesController(AppDbContext db) : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Roles = "Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
+    [Authorize(Roles = "администратор")]
     public async Task<IActionResult> Delete(int id)
     {
         var e = await db.Employees.FindAsync(id);
         if (e is null) return NotFound();
 
         if (await db.Requests.AnyAsync(r => r.EmployeeId == id))
-            return Conflict("РќРµР»СЊР·СЏ СѓРґР°Р»РёС‚СЊ СЃРѕС‚СЂСѓРґРЅРёРєР°: РµСЃС‚СЊ СЃРІСЏР·Р°РЅРЅС‹Рµ Р·Р°СЏРІРєРё");
+            return Conflict("Нельзя удалить сотрудника: есть связанные заявки");
 
         db.Employees.Remove(e);
         await db.SaveChangesAsync();
