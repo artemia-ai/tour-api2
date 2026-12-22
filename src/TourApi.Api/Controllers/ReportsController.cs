@@ -1,3 +1,4 @@
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TourApi.Api.Data;
@@ -6,10 +7,12 @@ namespace TourApi.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class ReportsController(AppDbContext db) : ControllerBase
 {
-    // Отчёт 1: COUNT заявок по клиентам
+    // РћС‚С‡С‘С‚ 1: COUNT Р·Р°СЏРІРѕРє РїРѕ РєР»РёРµРЅС‚Р°Рј
     [HttpGet("client-requests")]
+    [Authorize(Roles = "РјРµРЅРµРґР¶РµСЂ,Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
     public async Task<ActionResult> ClientRequests([FromQuery] DateTime? from, [FromQuery] DateTime? to)
     {
         var q = db.Requests.AsQueryable();
@@ -31,11 +34,12 @@ public class ReportsController(AppDbContext db) : ControllerBase
         return Ok(data);
     }
 
-    // Отчёт 2: SUM продаж по сотрудникам
+    // РћС‚С‡С‘С‚ 2: SUM РїСЂРѕРґР°Р¶ РїРѕ СЃРѕС‚СЂСѓРґРЅРёРєР°Рј
     [HttpGet("employee-sales")]
+    [Authorize(Roles = "РјРµРЅРµРґР¶РµСЂ,Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
     public async Task<ActionResult> EmployeeSales([FromQuery] DateTime? from, [FromQuery] DateTime? to)
     {
-        var q = db.Requests.Where(r => r.Status == "в работе" || r.Status == "забронирована");
+        var q = db.Requests.Where(r => r.Status == "РІ СЂР°Р±РѕС‚Рµ" || r.Status == "Р·Р°Р±СЂРѕРЅРёСЂРѕРІР°РЅР°");
         if (from.HasValue) q = q.Where(r => r.CreatedAt >= from.Value);
         if (to.HasValue) q = q.Where(r => r.CreatedAt <= to.Value);
 
@@ -53,8 +57,9 @@ public class ReportsController(AppDbContext db) : ControllerBase
         return Ok(data);
     }
 
-    // Отчёт 3: AVG цены туров по направлениям
+    // РћС‚С‡С‘С‚ 3: AVG С†РµРЅС‹ С‚СѓСЂРѕРІ РїРѕ РЅР°РїСЂР°РІР»РµРЅРёСЏРј
     [HttpGet("avg-tour-price")]
+    [Authorize(Roles = "РјРµРЅРµРґР¶РµСЂ,Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
     public async Task<ActionResult> AvgTourPrice()
     {
         var data = await db.Tours
@@ -70,8 +75,9 @@ public class ReportsController(AppDbContext db) : ControllerBase
         return Ok(data);
     }
 
-    // Отчёт 4: MAX чек по сотруднику
+    // РћС‚С‡С‘С‚ 4: MAX С‡РµРє РїРѕ СЃРѕС‚СЂСѓРґРЅРёРєСѓ
     [HttpGet("max-request-employee")]
+    [Authorize(Roles = "РјРµРЅРµРґР¶РµСЂ,Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
     public async Task<ActionResult> MaxRequestEmployee()
     {
         var data = await db.Requests

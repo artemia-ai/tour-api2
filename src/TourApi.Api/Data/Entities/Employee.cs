@@ -22,5 +22,8 @@ public class Employee
     [Column("role")]
     public string Role { get; set; } = "менеджер";
 
+    [Column("is_active")]
+    public bool IsActive { get; set; } = true;
+
     public List<Request> Requests { get; set; } = new();
 }

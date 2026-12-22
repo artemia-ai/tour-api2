@@ -1,3 +1,4 @@
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TourApi.Api.Contracts;
@@ -8,9 +9,11 @@ namespace TourApi.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class ToursController(AppDbContext db) : ControllerBase
 {
     [HttpGet]
+    [Authorize(Roles = "РјРµРЅРµРґР¶РµСЂ,Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
     public async Task<ActionResult> GetAll(
         [FromQuery] string? destination,
         [FromQuery] DateOnly? from,
@@ -35,6 +38,7 @@ public class ToursController(AppDbContext db) : ControllerBase
     }
 
     [HttpGet("{id:int}")]
+    [Authorize(Roles = "РјРµРЅРµРґР¶РµСЂ,Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
     public async Task<ActionResult<TourResponse>> GetById(int id)
     {
         var t = await db.Tours.FindAsync(id);
@@ -44,13 +48,14 @@ public class ToursController(AppDbContext db) : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
     public async Task<ActionResult<TourResponse>> Create([FromBody] TourRequest req)
     {
         if (req.EndDate <= req.StartDate)
-            return BadRequest("endDate должно быть больше startDate");
+            return BadRequest("endDate РґРѕР»Р¶РЅРѕ Р±С‹С‚СЊ Р±РѕР»СЊС€Рµ startDate");
 
         if (await db.Tours.AnyAsync(t => t.TourCode == req.TourCode))
-            return Conflict("Код тура уже существует");
+            return Conflict("РљРѕРґ С‚СѓСЂР° СѓР¶Рµ СЃСѓС‰РµСЃС‚РІСѓРµС‚");
 
         var t = new Tour
         {
@@ -67,12 +72,13 @@ public class ToursController(AppDbContext db) : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
     public async Task<ActionResult<TourResponse>> Update(int id, [FromBody] TourRequest req)
     {
         var t = await db.Tours.FindAsync(id);
         if (t is null) return NotFound();
         if (req.EndDate <= req.StartDate)
-            return BadRequest("endDate должно быть больше startDate");
+            return BadRequest("endDate РґРѕР»Р¶РЅРѕ Р±С‹С‚СЊ Р±РѕР»СЊС€Рµ startDate");
 
         t.TourCode = req.TourCode;
         t.Destination = req.Destination;
@@ -87,6 +93,7 @@ public class ToursController(AppDbContext db) : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
     public async Task<IActionResult> Delete(int id)
     {
         var t = await db.Tours.FindAsync(id);
