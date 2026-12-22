@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TourApi.Api.Contracts;
@@ -13,7 +13,7 @@ namespace TourApi.Api.Controllers;
 public class ClientsController(AppDbContext db) : ControllerBase
 {
     [HttpGet]
-    [Authorize(Roles = "РјРµРЅРµРґР¶РµСЂ,Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
+    [Authorize(Roles = "менеджер,администратор")]
     public async Task<ActionResult> GetAll(
         [FromQuery] string? search,
         [FromQuery] int page = 1,
@@ -37,7 +37,7 @@ public class ClientsController(AppDbContext db) : ControllerBase
     }
 
     [HttpGet("{id:int}")]
-    [Authorize(Roles = "РјРµРЅРµРґР¶РµСЂ,Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
+    [Authorize(Roles = "менеджер,администратор")]
     public async Task<ActionResult<ClientResponse>> GetById(int id)
     {
         var c = await db.Clients.FindAsync(id);
@@ -47,11 +47,11 @@ public class ClientsController(AppDbContext db) : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "РјРµРЅРµРґР¶РµСЂ,Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
+    [Authorize(Roles = "менеджер,администратор")]
     public async Task<ActionResult<ClientResponse>> Create([FromBody] ClientRequest req)
     {
         if (await db.Clients.AnyAsync(c => c.Phone == req.Phone))
-            return Conflict("РўРµР»РµС„РѕРЅ СѓР¶Рµ РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ");
+            return Conflict("Телефон уже используется");
 
         var c = new Client { Phone = req.Phone, FullName = req.FullName, Email = req.Email };
         db.Clients.Add(c);
@@ -62,7 +62,7 @@ public class ClientsController(AppDbContext db) : ControllerBase
     }
 
     [HttpPut("{id:int}")]
-    [Authorize(Roles = "РјРµРЅРµРґР¶РµСЂ,Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
+    [Authorize(Roles = "менеджер,администратор")]
     public async Task<ActionResult<ClientResponse>> Update(int id, [FromBody] ClientRequest req)
     {
         var c = await db.Clients.FindAsync(id);
@@ -77,7 +77,7 @@ public class ClientsController(AppDbContext db) : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Roles = "Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂ")]
+    [Authorize(Roles = "администратор")]
     public async Task<IActionResult> Delete(int id)
     {
         var c = await db.Clients.FindAsync(id);
